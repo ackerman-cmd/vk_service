@@ -1,0 +1,81 @@
+spring:
+    application:
+        name: vk_service
+
+    config:
+        import: "optional:file:./secrets.yaml"
+
+    datasource:
+        url: jdbc:postgresql://${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
+        username: ${POSTGRES_USER}
+        password: ${POSTGRES_PASSWORD}
+        driver-class-name: org.postgresql.Driver
+
+    jpa:
+        hibernate:
+            ddl-auto: none
+        properties:
+            hibernate:
+                default_schema: vk_service
+        open-in-view: false
+
+    liquibase:
+        change-log: classpath:db/changelog/db.changelog-master.yaml
+
+    kafka:
+        bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+        producer:
+            key-serializer: org.apache.kafka.common.serialization.StringSerializer
+            value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+            properties:
+                spring.json.add.type.headers: false
+
+    jackson:
+        default-property-inclusion: non_null
+
+vk:
+    api:
+        key: ${VK_API_KEY}
+        version: "5.199"
+        base-url: https://api.vk.com/method
+        group-id: ${VK_GROUP_ID}
+
+app:
+    s3:
+        endpoint: ${S3_ENDPOINT:http://localhost:9100}
+        access-key: ${S3_ACCESS_KEY:minioadmin}
+        secret-key: ${S3_SECRET_KEY:minioadmin}
+        bucket: ${S3_BUCKET:vk-attachments}
+        region: ${S3_REGION:us-east-1}
+        public-url: ${S3_PUBLIC_URL:}
+
+server:
+    port: ${SERVER_PORT:8085}
+
+management:
+    endpoints:
+        web:
+            exposure:
+                include: health,info,metrics,liquibase
+    endpoint:
+        health:
+            show-details: always
+            probes:
+                enabled: true
+    health:
+        livenessState:
+            enabled: true
+        readinessState:
+            enabled: true
+
+springdoc:
+    api-docs:
+        path: /api-docs
+    swagger-ui:
+        path: /swagger-ui.html
+        tags-sorter: alpha
+        operations-sorter: alpha
+
+logging:
+    level:
+        liquibase: INFO
