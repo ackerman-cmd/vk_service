@@ -256,17 +256,20 @@ class OutboundVkService(
     }
 
     private fun callVkMessagesSend(peerId: Long, text: String, attachment: String?): String {
+        val formData = LinkedMultiValueMap<String, String>()
+        formData.add("peer_id", peerId.toString())
+        formData.add("message", text)
+        formData.add("random_id", System.nanoTime().toString())
+        formData.add("access_token", vkProperties.api.key)
+        formData.add("v", vkProperties.api.version)
+        if (!attachment.isNullOrBlank()) {
+            formData.add("attachment", attachment)
+        }
+
         return vkRestClient.post()
-            .uri { b ->
-                b.path("/messages.send")
-                    .queryParam("peer_id", peerId)
-                    .queryParam("message", text)
-                    .queryParam("random_id", System.nanoTime())
-                    .queryParam("access_token", vkProperties.api.key)
-                    .queryParam("v", vkProperties.api.version)
-                    .apply { if (!attachment.isNullOrBlank()) queryParam("attachment", attachment) }
-                    .build()
-            }
+            .uri("/messages.send")
+            .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+            .body(formData)
             .retrieve()
             .body(String::class.java)
             ?: throw RuntimeException("Empty response from VK API")
